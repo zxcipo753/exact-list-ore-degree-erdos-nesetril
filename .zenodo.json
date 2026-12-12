@@ -1,0 +1,51 @@
+{
+  "title": "The list Erdős–Nešetřil conjecture for large Ore-degree",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-13",
+  "version": "1.0.0",
+  "license": "CC-BY-4.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "description": "<p>For each integer D = 4a + r ≥ 2 · 10<sup>1000000</sup> with 0 ≤ r ≤ 3, the largest strong list chromatic index of a finite simple graph with adjacent degree sums at most D is 5a² + 2ar + ⌊r²/4⌋. Complete five-cycle blow-ups attain the bound in all four residue classes. The bound is uniform in graph order and in the color universe. Setting D = 2Δ gives the sharp maximum-degree bound Δ² + ⌊Δ/2⌋².</p><p>A reciprocal inequality for strong cliques yields five parts with complete consecutive links near equality. In extending a coloring over an enlarged configuration, the minimum exterior degree charge in a deficient family accounts for arbitrary edge lists. Shared exterior neighbors give the final integral saving in the odd residue class r = 3. On the residual graph, ordering incident groups by their local proportions permits asymmetric reserves for hub and balanced edges. A weighted matching assigns the hub requests while controlling the loss of color names at each waiting balanced edge.</p>",
+  "keywords": [
+    "strong list edge coloring",
+    "Ore-degree",
+    "induced matching",
+    "strong clique",
+    "hypergraph matching"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/exact-list-ore-degree-erdos-nesetril",
+      "scheme": "url",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25125693",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.5281/zenodo.25127746",
+      "scheme": "doi",
+      "relation": "cites"
+    },
+    {
+      "identifier": "10.5281/zenodo.25128160",
+      "scheme": "doi",
+      "relation": "cites"
+    }
+  ]
+}
