@@ -42,7 +42,7 @@ python3 -W error -I -B verify_exact_list_ore_en.py
 python3 -O -W error -I -B verify_exact_list_ore_en.py
 ```
 
-Successful runs end in `PASS`. The verifier expands 118,950 residual coefficients in five blocks, enumerates 294,866 integral capacity profiles, checks rational margins and explicit examples, and rejects 65 named negative controls. The manuscript proves the general graph, probability and existence arguments.
+Successful runs end in `PASS`. The verifier expands 118,950 residual coefficients in five blocks, enumerates 294,866 integral capacity profiles, checks rational margins and explicit examples, and rejects 59 parameter-mutation / invalid-input negative controls together with 6 witness regression rejections (65 total). The manuscript proves the general graph, probability and existence arguments.
 
 ## License
 

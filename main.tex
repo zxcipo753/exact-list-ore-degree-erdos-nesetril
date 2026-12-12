@@ -1029,7 +1029,7 @@ The second row requires a saving of one color. Rule 1 is void, and
 The left side is an integer and $L=L_*$, contradicting
 \eqref{eq:hall}. No rounding of $n$ has been used.
 
-\begin{remark}[Equal list sizes with disjoint exterior losses]
+\begin{remark}[Equal residual lists with no universally deleted name]
 Take $D=4a+3$, $a\ge4$, and complete cyclic links of sizes
 $(a+1,a+1,a,a,a)$. This gives $h=1$ and $y=(2,2,1,1,1)$.
 Join each vertex in parts $1,3,4$ to a private exterior center.
@@ -2064,13 +2064,17 @@ collects these tests. All decimal parameters are integer ratios.
 The routine \nolinkurl{examples} uses \nolinkurl{double_tree} for
 both precoloring orders at $100\le D\le103$, \nolinkurl{raw_order}
 for the multiplicities of the tree at $n=10^6$, and
-\nolinkurl{list_witness} for the lists with disjoint losses and their
-extensions at $a=4,6$. It also invokes the two-end loss examples.
-The function \nolinkurl{owner_collision} tests the path with two
-owners of the same name. The $65$ named tests in
-\nolinkurl{negative_controls} reject false implications, invalid
-examples and perturbations of the numerical hypotheses. Rejecting
-a perturbed sufficient condition makes no claim of optimality.
+\nolinkurl{list_witness} for the equal residual lists with no
+universally deleted name and their extensions at $a=4,6$. It also
+invokes the two-end loss examples. The function
+\nolinkurl{owner_collision} tests a candidate same-name assignment on
+the path with two distinct owners of the same name. The routine
+\nolinkurl{negative_controls} checks $59$ named parameter-mutation and
+invalid-input controls together with $6$ named witness regression
+rejections ($65$ named rejections in total), each evaluated on measured
+quantities or mutated bounds without asserting the rejection inside the
+witness builder. Rejecting a perturbed sufficient condition makes no
+claim of optimality.
 The routine \nolinkurl{syntax_gate} checks the permitted imports
 and excludes assertions, exception handlers, dynamic code calls
 and inexact literals. The tests are independent of assertion

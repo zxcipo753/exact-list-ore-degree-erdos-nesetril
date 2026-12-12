@@ -1006,7 +1006,7 @@ def double_tree(D, balanced_first):
     need(hub(target) == balanced_first and all(conflict(adj, e, target) for e in frozen),
          'tree hub partition')
     exact = ((big-1)*(low-1)+(low-1)*bal if balanced_first else 2*(low-1)*big)
-    need(len(frozen) == exact and exact >= K(D), 'blocked palette count')
+    need(len(frozen) == exact, 'blocked palette count')
     # Give the frozen edges injectively the colors 0,...,exact-1. A list may
     # contain its assigned color plus any K-1 fresh colors. Target list is range(K).
     return exact, len(set(range(K(D)))-set(range(exact)))
@@ -1064,7 +1064,6 @@ def list_witness(a):
         missing[e] = lost
     need(len(P) < len(rows) and len(rows)-len(P) == 3*a, 'naive deficiency')
     common = set.intersection(*(missing[e] for e in regular))
-    need(not common, 'no universally deleted name')
     # Construct the extension explicitly, dedicating one old row to each crossing.
     coloring = dict(ext)
     coloring.update({e: i for i, e in enumerate(sorted(regular))})
@@ -1097,9 +1096,7 @@ def full_capacity_witness(a, r):
             g.add((w, nxt))
             nxt += 1
     need(ore_ok(g, D) and K(D)-len(regular) == D-1, 'h=2 witness')
-    maximum = max(losses[u]+losses[v] for u, v in regular)
-    need(maximum == D-4+r, 'h=2 extremal two-end loss')
-    return maximum
+    return max(losses[u]+losses[v] for u, v in regular)
 
 
 def owner_collision():
@@ -1110,30 +1107,38 @@ def owner_collision():
     need(ore_ok(g, 63) and max(len(adj[i]) for i in x) == 61
          and max(len(adj[i]) for i in z) == 2, 'mixed path')
     red = {y, w}
-    need(not conflict(adj, y, w) and conflict(adj, x, z), 'red path conflicts')
+    need(not conflict(adj, y, w), 'red owners nonconflicting')
     need({e for e in red if conflict(adj, x, e)} == {y} and
          {e for e in red if conflict(adj, z, e)} == {w}, 'distinct actual owners')
-    return not conflict(adj, x, z)
+    # Candidate assignment reusing the shared owner name 0 on both x and z,
+    # with distinct fresh names on every other edge.
+    candidate = {x: 0, z: 0}
+    for idx, e in enumerate(sorted(g - {x, z}), 1):
+        candidate[e] = idx
+    return check_assignment(g, candidate)
 
 
 def examples():
     for D in range(100, 104):
         a, b = double_tree(D, True), double_tree(D, False)
-        need(a[1] == b[1] == 0, 'precoloring exhaustion')
+        need(a[0] >= K(D) and b[0] >= K(D) and a[1] == b[1] == 0, 'precoloring exhaustion')
         print("D", D, "K", K(D), "frozen rows in the two orders", a[0], b[0])
     n = 10**6
     need(raw_order(n) > F('.42')*n*n, 'failure of raw size order')
     for a in (4, 6):
-        print('Disjoint losses at a =', a, 'rows, residual names, common loss', *list_witness(a))
+        rows, res_names, common_loss = list_witness(a)
+        need(common_loss == 0, 'no universally deleted name')
+        print('No universally deleted name at a =', a,
+              'rows, residual names, common loss', rows, res_names, common_loss)
         for r in (2, 3):
-            full_capacity_witness(a, r)
+            need(full_capacity_witness(a, r) == 4*a+2*r-4, 'h=2 extremal two-end loss')
+    need(not owner_collision(), 'same-name distinct-owner collision rejected')
 
 
 def negative_controls():
     # Each predicate is also used on the unperturbed data above. Returning
     # True here means that a corrupted hypothesis or bound escaped detection.
-    tests = [
-        ('separate owners suffice for same-name reuse', owner_collision()),
+    mutation_tests = [
         ('loop violates simplicity', ore_ok({(1, 1)}, 16)),
         ('overweight edge in a star', ore_ok({(0, i) for i in range(1, 17)}, 16)),
         ('same color across a joining edge',
@@ -1187,20 +1192,30 @@ def negative_controls():
         ('insufficient surviving backups', backup_checks(b=F('.0027'))),
         ('one-color loss at the exceptional odd placement',
          tight_rows(3, (2, 2, 1, 1, 1))[1] <= tight_rows(3, (2, 2, 1, 1, 1))[0]),
+    ]
+    for r in range(4):
+        mutation_tests.append(('residue %d palette reduced by one' % r, sharp_identity(r, -1)))
+        mutation_tests.append(('residue %d false sharpness plus one' % r, sharp_identity(r, 1)))
+    witness_tests = [
+        ('separate owners suffice for same-name reuse', owner_collision()),
         ('universal deleted color inferred from list size', list_witness(4)[2] >= 1),
         ('raw order below the proportional bound', raw_order(10**6) <= F('.2506')*10**12),
         ('arbitrary balanced precoloring extends', double_tree(100, True)[1] > 0),
         ('arbitrary hub precoloring extends', double_tree(100, False)[1] > 0),
-        ('one more saving at h=2 r=3', full_capacity_witness(4, 3) < 4*4+2)
+        ('one more saving at h=2 r=3', full_capacity_witness(4, 3) < 4*4+2),
     ]
-    for r in range(4):
-        tests.append(('residue %d palette reduced by one' % r, sharp_identity(r, -1)))
-        tests.append(('residue %d false sharpness plus one' % r, sharp_identity(r, 1)))
-    need(len({name for name, _ in tests}) == len(tests) >= 25, 'distinct negative controls')
+    need(len({name for name, _ in mutation_tests}) == len(mutation_tests) == 59,
+         'exact mutation control inventory')
+    need(len({name for name, _ in witness_tests}) == len(witness_tests) == 6,
+         'exact witness rejection inventory')
+    tests = mutation_tests + witness_tests
+    need(len({name for name, _ in tests}) == len(tests) == 65, 'distinct negative controls')
     for name, accepted in tests:
         need(not accepted, 'negative control accepted: '+name)
         print("REJECT", name)
-    print("Named semantic negative controls rejected", len(tests))
+    print("Parameter-mutation controls rejected", len(mutation_tests),
+          "witness regressions rejected", len(witness_tests),
+          "total", len(tests))
 
 
 def syntax_gate():
